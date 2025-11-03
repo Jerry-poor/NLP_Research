@@ -1,0 +1,11 @@
+Repository: https://github.com/UniversalDependencies/UD_English-EWT
+Reference-Type: external-repo-link
+Created-At: 2025-11-03
+
+How to fetch (shallow clone):
+  git clone --depth=1 https://github.com/UniversalDependencies/UD_English-EWT.git
+
+Notes:
+- 原有的本地目录 `UD_English-EWT-master` 体积较大，已改为仅保留引用。
+- 如需恢复本地数据，请执行上述 clone 命令，或根据需要调整克隆深度。
+
