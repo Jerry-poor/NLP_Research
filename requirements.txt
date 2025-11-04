@@ -1,0 +1,4 @@
+# 训练与推理脚本依赖的核心第三方库
+transformers>=4.36.0
+datasets>=2.16.0
+torch
