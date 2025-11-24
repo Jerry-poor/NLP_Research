@@ -1,89 +1,113 @@
-# NLP_Research
+# Noun Extraction Fine-tuning (DeepSeek-R1-Distill-Qwen-1.5B)
 
-本仓库提供了一个针对英文 UD_English-EWT 语料的名词识别（NOUN vs. OTHER）
-微调流程，覆盖数据预处理、训练与推理脚本。该更新旨在解决推理阶段
-句子与标签无法对齐的问题，核心思路如下：
+## 项目简介
 
-- **数据校验**：`pos_pipeline/data_utils.py` 在加载 JSONL 时逐条确认 token
-  数量一致，避免脏数据进入训练或推理阶段。
-- **统一提示模板**：`pos_pipeline/prompting.py` 定义了训练与推理共用的模
-  板，确保模型始终面对相同的输入格式，并显式区分 prompt 与标签部分。
-- **训练掩码**：`pos_pipeline/train_pos.py` 只对标签部分计算损失，规避了
-  BOS/EOS 或提示 token 对齐不一致造成的梯度噪声。
-- **推理校验**：`pos_pipeline/infer_pos.py` 会在生成后检查标签数量，与原
-  句 token 不符时立即报错，便于快速定位问题。
+本仓库实现了基于 DeepSeek-R1-Distill-Qwen-1.5B 模型的名词提取微调系统，主要用于从英语文本中识别和提取名词。项目包含完整的数据处理流水线、训练脚本和评估方法。
 
-## 使用指南
+## 技术栈
 
-### 1. 环境准备
+- **Python 3**
+- **PyTorch**：GPU 训练与混合精度 FP16
+- **HuggingFace Transformers**：模型加载、分词器和训练器
+- **HuggingFace Datasets**：数据加载和处理
+- **DeepSpeed**：训练优化
+- **Weights & Biases (wandb)**：训练日志和可视化（可选）
+
+## 环境准备
 
 ```bash
-pip install -r requirements.txt  # 若不存在则安装 transformers、datasets 等依赖
+pip install -r requirements.txt
 ```
 
-### 2. 数据检查
+## 数据来源
+
+- UD English-EWT（.conllu 格式）
+- NER 数据集（dataset/ner.csv）
+
+## 数据处理流程
+
+1. **名词统计生成**
+   - `extract_nouns.py`：从 UD English-EWT 提取 token 与 UPOS，统计名词重复指标
+   - `extract_nouns_ner.py`：从 NER 数据集提取并统计名词
+   - `merge_noun_stats.py`：合并 EWT 与 NER 中的重复句子
+
+2. **QA 数据集构造**
+   - `build_pos_qa.py`：从处理后的数据构造名词提取 QA 格式
+   - 样本格式：`{"question": "Extract noun tokens...", "answer": "noun1|noun2|..."}`
+
+3. **统计与可视化**
+   - `plot_stats.py`：名词重复指标可视化
+   - `plot_multi_token_nouns.py`：多 token 名词分布分析
+
+## 训练脚本
+
+项目提供两种训练方法，用于比较单样本和打包样本的效果差异：
+
+### 1. 单 QA 样本训练
 
 ```bash
-python -m pos_pipeline.data_utils dataset/processed_jsonl/train.jsonl
+python code/train_single_qa.py \
+  --learning_rate 2e-5 \
+  --weight_decay 0.01 \
+  --num_train_epochs 7 \
+  --grad_accum 4
 ```
 
-> 模块同时暴露 `read_jsonl` 与 `validate_alignment` 函数，可在自定义脚本中
-> 直接调用完成更复杂的数据检查。
+- 每条 QA 单独作为一个样本，固定长度 512
+- 损失仅在 answer 部分计算（question 的 label = -100）
+- 批量大小：per_device_train_batch_size = 32
 
-### 3. 训练
+### 2. 多 QA 打包训练
 
 ```bash
-python -m pos_pipeline.train_pos \
-  --model gpt2 \
-  --data-dir dataset/processed_jsonl \
-  --output-dir outputs/pos-model \
-  --num-train-epochs 3
+python code/train_packed_qa.py \
+  --learning_rate 2e-5 \
+  --weight_decay 0.01 \
+  --num_train_epochs 7 \
+  --grad_accum 4
 ```
 
-- 若基础模型缺失 `pad_token`，脚本会自动使用 `eos_token` 进行补全。
-- 训练过程中会输出每个数据集 split 的对齐检查结果，出现异常时将抛出
-  `ValueError` 并终止。
-
-### 4. 推理
-
-```bash
-python -m pos_pipeline.infer_pos \
-  --model outputs/pos-model \
-  --sentence "The cat sits on the mat ."
-```
-
-输出示例：
-
-```
-The	OTHER
-cat	NOUN
-sits	OTHER
-...
-```
-
-当模型输出的标签数量与原句 token 数量不一致时，脚本会抛出异常，提示
-重新检查训练数据或模型。
+- 将多个 QA 对拼接到一个样本中（最大长度 512）
+- 批量大小：per_device_train_batch_size = 4
+- 用于研究多 QA 打包对 GPU 利用率和模型性能的影响
 
 ## 目录结构
 
 ```
-├── dataset
-│   ├── preprocessing.py      # 原始 .conllu 转 JSONL 的脚本
-│   └── processed_jsonl       # 预处理后的数据
-└── pos_pipeline
-    ├── __init__.py
-    ├── data_utils.py         # JSONL 读取与对齐校验
-    ├── prompting.py          # 训练/推理共用的提示模板
-    ├── train_pos.py          # SFT 训练脚本
-    └── infer_pos.py          # 推理脚本
+├── code/                    # 核心代码目录
+│   ├── readme.md           # 详细文档
+│   ├── train_packed_qa.py  # 打包 QA 训练脚本
+│   ├── train_single_qa.py  # 单 QA 训练脚本
+│   ├── evaluation.py       # 评估脚本
+│   └── sample.py           # 示例脚本
+├── dataset/                 # 数据集目录
+│   ├── UD_English-EWT/     # UD English-EWT 数据集
+│   ├── ner.csv            # NER 数据集
+│   ├── preprocessing.py   # 预处理脚本
+│   └── processed_jsonl/   # 处理后的数据
+├── processed_jsonl/         # 输出数据目录
+│   ├── pos_qa_*.jsonl     # QA 格式数据集
+│   └── noun_stats_*.csv   # 名词统计文件
+├── extract_nouns.py         # 名词提取脚本
+├── extract_nouns_ner.py     # NER 名词提取脚本
+├── merge_noun_stats.py      # 合并名词统计
+├── plot_stats.py           # 统计可视化
+├── plot_multi_token_nouns.py # 多 token 名词分析
+├── filter_high_dup_sentences.py # 过滤高重复句子
+└── requirements.txt         # 依赖列表
 ```
 
-## 说明
+## 主要特性
 
-- 所有新增或修改代码均以中文注释解释原因，便于团队成员理解变更动机。
-- 训练脚本默认不启用 mixed precision，以确保在不同环境下表现一致；若需
-  使用，可自行在 `TrainingArguments` 中调整。
-- 推理脚本使用 `torch.inference_mode()` 保证生成过程中不会产生梯度，降低
-  内存开销。
+- **数据预处理自动化**：从原始数据到 QA 格式的完整流水线
+- **灵活的训练选项**：支持单样本和打包样本训练
+- **损失计算精确控制**：仅在 answer 部分计算损失
+- **自动评估**：在多个数据集上进行评估
+- **可视化支持**：提供名词统计和分布的可视化工具
 
-如有更多需求（例如集成 LoRA、分布式训练等），可在现有脚本基础上继续扩展。
+## 备注
+
+- 基础模型路径：`../model_weights/DeepSeek-R1-Distill-Qwen-1.5B`
+- 输出目录位于训练脚本中定义，可根据需要修改
+- 可通过 `.env` 文件配置 WandB API 密钥以启用在线日志
+- 如需详细信息，请参考 `code/readme.md`

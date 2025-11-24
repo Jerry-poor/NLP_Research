@@ -1,0 +1,36 @@
+# 环境文件
+venv/
+env/
+*.pyc
+__pycache__/
+
+# 环境变量文件
+.env
+.env.local
+.env.*.local
+
+# 数据集目录
+dataset/
+
+# 输出和缓存目录
+outputs/
+processed_jsonl/
+
+# IDE和编辑器配置
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
+
+# 日志文件
+*.log
+
+# 模型检查点
+checkpoint-*
+model_only_topk/
+finetuned_model/
