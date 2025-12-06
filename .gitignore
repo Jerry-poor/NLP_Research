@@ -31,6 +31,6 @@ Thumbs.db
 *.log
 
 # 模型检查点
-checkpoint-*
+checkpoint-*    
 model_only_topk/
 finetuned_model/
