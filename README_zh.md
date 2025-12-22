@@ -49,7 +49,7 @@ python code/train_single_qa.py \
   --weight_decay 0.01 \
   --num_train_epochs 7 \
   --grad_accum 44 \
-  --output_dir /path/to/finetuned_single_qa
+  --output_dir /root/autodl-tmp/finetuned_single_qa
 ```
 
 ```bash
@@ -57,8 +57,8 @@ python code/train_packed_qa.py \
   --learning_rate 2e-5 \
   --weight_decay 0.01 \
   --num_train_epochs 7 \
-  --grad_accum 44 \
-  --output_dir /path/to/finetuned_packed_qa
+  --grad_accum 4 \
+  --output_dir /root/autodl-tmp/finetuned_packed_qa
 ```
 
 ```bash
@@ -66,8 +66,8 @@ python code/train_packed_qa_mask.py \
   --learning_rate 2e-5 \
   --weight_decay 0.01 \
   --num_train_epochs 7 \
-  --grad_accum 44 \
-  --output_dir /path/to/finetuned_packed_qa_mask
+  --grad_accum 4 \
+  --output_dir /root/autodl-tmp/finetuned_packed_qa_block
 ```
 
 提示：训练脚本默认使用 `/root/NLP_Research/...` 的数据和模型路径，请在脚本内修改 `data_files` 与 `model_path` 以适配本地环境。
