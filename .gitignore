@@ -1,36 +1,17 @@
-# 环境文件
-venv/
-env/
-*.pyc
+# 忽略微调模型与权重目录
+finetuned_model/
+model_weights/
+
+.vscode/
 __pycache__/
-
-# 环境变量文件
-.env
-.env.local
-.env.*.local
-
-# 数据集目录
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 dataset/
 
-# 输出和缓存目录
-outputs/
-processed_jsonl/
-
-# IDE和编辑器配置
-.idea/
-.vscode/
-*.swp
-*.swo
-*~
-
-# 操作系统文件
-.DS_Store
-Thumbs.db
-
-# 日志文件
+.env
+wandb/
 *.log
-
-# 模型检查点
-checkpoint-*    
-model_only_topk/
-finetuned_model/
