@@ -15,3 +15,8 @@ dataset/
 .env
 wandb/
 *.log
+
+/ner/inputs/
+/outputs/
+!/ner/dataset/
+~$*.docx

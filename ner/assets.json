@@ -1,0 +1,61 @@
+{
+  "volume": "WORK",
+  "directory": "01_AI研发",
+  "assets": [
+    {
+      "path": "NLP_TEXT_CLASSIFICATION/preprocessed_dataset.csv",
+      "purpose": "NER gold, v5 replay",
+      "bytes": 23177157,
+      "sha256": "cd5fce28a5376d84ec9c230125b7359df4e50eced0331064bc35138d5882c820"
+    },
+    {
+      "path": "NLP_TEXT_CLASSIFICATION/abhinavwalia95.csv",
+      "purpose": "NER source token corpus",
+      "bytes": 9752783,
+      "sha256": "d23f232acf7ac3c811c6e3d1e16aacb46f1a0eccc37da148246919f72d524fd6"
+    },
+    {
+      "path": "NLP_TEXT_CLASSIFICATION/combined_eval_results_v5.txt",
+      "purpose": "DeepSeek 1.5B v5 saved predictions",
+      "bytes": 698504,
+      "sha256": "20391323b08112a92db3df2680d202f68afa7eee77bc17b8865c205233ff9731"
+    },
+    {
+      "path": "NLP_TEXT_CLASSIFICATION/ds_7b_output.csv",
+      "purpose": "DeepSeek 7B saved output",
+      "bytes": 3529452,
+      "sha256": "62c3373df9279ee61ed91a754d3eb77657943e182b5aa3ec45f1b81bb31986ae"
+    },
+    {
+      "path": "NLP_TEXT_CLASSIFICATION/prediction_errors.csv",
+      "purpose": "Historical prediction errors",
+      "bytes": 137970,
+      "sha256": "8ef47f41696528e5062c78a9fd3648ecb638f127767c00dfe1dcc936f78f508e"
+    },
+    {
+      "path": "NLP_Research/metrics_PackedQA.md",
+      "purpose": "Noun QA checkpoint metrics",
+      "bytes": 780,
+      "sha256": "3353030c2f54d65a71b161aaa19f194e40ba4fed6fdcbdcc74c24a4f16cd8f04"
+    },
+    {
+      "path": "NLP_Research/metrics_PackedQA_mask.md",
+      "purpose": "Noun QA checkpoint metrics",
+      "bytes": 768,
+      "sha256": "f6605ea4ddc2a8b43f3663f816fad99e3fec924a982f7afda085f4d40b2555c0"
+    },
+    {
+      "path": "NLP_Research/metrics_singeQA.md",
+      "purpose": "Noun QA checkpoint metrics",
+      "bytes": 768,
+      "sha256": "3ce7989c30070241db1578a03f67530cb38c60a5d72a7466c746470f1c1e87ba"
+    },
+    {
+      "path": "NLP_TEXT_CLASSIFICATION/DeepSeek-R1-Distill-Qwen-1.5B/model.safetensors",
+      "purpose": "Base model weights",
+      "bytes": 3554214752,
+      "verification": "File size checked; weight contents not rehashed.",
+      "download_metadata_digest": "16bea0a35dba47a078ac1750e001512a02837da37c70c3c806244efbe9efefc8"
+    }
+  ]
+}

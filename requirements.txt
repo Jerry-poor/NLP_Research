@@ -2,3 +2,8 @@
 transformers>=4.36.0
 datasets>=2.16.0
 torch
+numpy
+tqdm
+wandb
+python-dotenv
+accelerate
